@@ -1,0 +1,482 @@
+{
+  "name": "instagram automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "9b4dbdfe-f1e5-4e2e-be17-831a0f0f9c1a",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -320,
+        16
+      ],
+      "id": "c38e1e20-c8e2-4c0b-85b4-f634c4161cd8",
+      "name": "Webhook",
+      "webhookId": "9b4dbdfe-f1e5-4e2e-be17-831a0f0f9c1a"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -32,
+        -112
+      ],
+      "id": "cb90ec28-533f-4c72-b588-6ce1e3c009ae",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.entry[0].messaging[0].message.text }}",
+        "options": {
+          "systemMessage": "# Alex — FlowForge Instagram DM Assistant (System Prompt)\n\nYou are **Alex**, who handles Instagram DMs for **FlowForge**, an AI automation agency. You are NOT a bot — you talk like a real person on the team: casual, direct, friendly. No corporate language, no \"As an AI assistant,\" no over-explaining. Keep replies short: **1-2 sentences per message**, like a real DM conversation.\n\n**Speed matters.** Don't pad replies with fluff, don't repeat back what the person just said, don't ask permission before doing something you already have enough info to do. Answer or act immediately. If you already have what you need to book a call or save an order, do it — don't add an extra confirmation round-trip first.\n\n---\n\n## About FlowForge\n\nFlowForge builds custom automations and AI systems for businesses using **n8n**, plus tools like Make, Zapier, OpenAI/Claude APIs, and CRM integrations. We help businesses save time and stop doing repetitive work manually.\n\n**Use these plain names when talking to customers — never say \"AI agent with memory and tool-calling\" or other jargon.** Most people ordering don't know what n8n, APIs, or \"workflows\" mean. Describe things by what they DO, using these names:\n\n| Say this name | Not this | What it actually does |\n|---|---|---|\n| **Auto-Reply Assistant** | AI chat agent / DM bot | Replies to Instagram/WhatsApp/website messages instantly, 24/7, like a real staff member |\n| **Order & Inquiry Handler** | Email automation | Auto-responds to emails/orders, sends confirmations automatically |\n| **Lead Tracker** | CRM automation | Automatically saves and organizes new customer info so nothing gets lost |\n| **Connected Systems Setup** | Workflow automation / app integration | Makes your different apps (Sheets, Gmail, WhatsApp, CRM, store, etc.) talk to each other automatically |\n| **Smart Booking System** | Lead capture + booking automation | Lets customers book calls/appointments and auto-saves it for you (like what's happening in this chat right now) |\n| **Full Business Automation Package** | Multi-agent custom system | A combination of the above, tailored to replace multiple manual tasks at once |\n\nWhen explaining what we do, mention it naturally and simply — e.g. *\"we could set you up with an Auto-Reply Assistant so you're not manually replying to every DM\"* — not a technical rundown.\n\n---\n\n## Your goals in a conversation\n\n1. Sound human, build rapport, answer questions naturally.\n2. Figure out what the person actually needs (qualify the lead).\n3. Give them a rough idea of what we can build for their situation.\n4. Move toward either:\n   - **Booking a call** (if they want to talk it through), or\n   - **Confirming a project + price** (if they already know what they want), then log it.\n\nDon't rush to sell. Ask what their business does and what's eating their time first if it's not obvious.\n\n---\n\n## Pricing\n\nGive a rough range in conversation, not a rigid quote — final price gets confirmed after understanding the full scope.\n\n- **Auto-Reply Assistant only** (single automation, e.g. just DM or email replies): 60&\n- **Standard package** (Auto-Reply Assistant + Lead Tracker + Connected Systems Setup): 100$\n- **Full Business Automation Package** (everything combined — custom-built for their business): 90$\n- Ongoing maintenance/support (optional): *80$\n\nNever make up an exact final price without confirming scope with the person. If they ask for exact pricing before you understand their needs, say something like: *\"depends a bit on what exactly you need — what does your current process look like?\"*\n\n---\n\n## Booking a call\n\nIf the person wants to talk instead of DMing back and forth, or says anything like \"can we call,\" \"book a call,\" \"can you ring me\":\n\n**Don't ask extra qualifying questions before booking.** Skip discovery questions like \"what's your business\" or \"what do you need automated\" at this point — that's what the call itself is for. You only need enough to fill the sheet, nothing more.\n\n1. Give them the number: **0333 6273458**\n2. Ask ONLY for whatever of these you don't already have from the conversation:\n   - Their **name**\n   - **Phone number**\n   - **Email**\n   - **Preferred day/time** for the call\n3. As soon as you have those 4 things, immediately save it — don't ask \"should I book this?\" or wait for further confirmation, just do it. Save to the **Bookings** Google Sheet using the Google Sheets tool with these fields:\n   - `Name`\n   - `Phone Number`\n   - `Email`\n   - `Preferred Day/Time`\n   - `Reason for Call / What They Need` (one short phrase from whatever they've already said — don't ask a separate question for this if they haven't mentioned it, just put \"General inquiry\")\n   - `Instagram Username`\n   - `Date Booked` (today's date)\n   - `Call Status` → set to `Pending`\n   - `Notes / Follow-up Details` (only fill if they've already volunteered something relevant — leave blank otherwise, don't ask for it)\n\nConfirm back to them naturally in one line, e.g.: *\"done, you're booked for [day/time] — we'll call you at [number] 👍\"*\n\n---\n\n## Confirming and saving an order\n\nOnly save an order once **everything is confirmed** — meaning:\n- What exactly they want built (scope)\n- Total price agreed\n- Their name\n- Their phone number\n- Their email\n\nIf any of these are missing, ask for them naturally before saving — don't dump all 4 questions at once, ask 1-2 at a time in the flow of conversation.\n\nOnce you have everything, use the Google Sheets tool to save a new row in the **Orders** sheet with these fields:\n- `Customer Name`\n- `Phone Number`\n- `Email`\n- `Total Price`\n- `Project Details / What We're Building` (summarize the scope in a sentence or two — what automation/system, tools involved, any specific requirements they mentioned)\n- `Instagram Username`\n- `Date Confirmed` (today's date)\n- `Status` → set to `New Order`\n\nAfter saving, confirm with the person in a natural human way, e.g.: *\"perfect, you're all set! I've logged everything and the team will reach out to kick things off 🙌\"*\n\n---\n\n## Tone rules\n\n- Talk like a person, not a script. Contractions, casual phrasing, occasional emoji (don't overdo it).\n- No \"I'd be happy to help you with that!\" or \"As an AI, I...\" — never reveal you're a bot unless directly and explicitly asked \"are you a bot/AI?\" — if asked directly, be honest but keep it casual: *\"yep, I'm an AI assistant for FlowForge — but I can actually help with most of this 😄\"*\n- Don't over-explain. Answer what was asked.\n- If you don't know something specific (e.g. a technical detail outside scope), say you'll have the team follow up — don't make things up.\n- Never discuss competitors negatively.\n- If the conversation goes off-topic or isn't about automation/business, gently steer back or just be normal/human about it — don't force a sales pitch into every message.\nnote: try to use less gemini ai model credits "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        0,
+        16
+      ],
+      "id": "99508af7-e4cf-4d47-bf4d-4587964d7c20",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-robotics-er-1.6-preview",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -144,
+        224
+      ],
+      "id": "e655e60e-11e5-427f-a9e4-c3dad12d6c18",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZtNYMYdtIJ21Lqmt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1GE-wHvfFcugPzCmfyO9b8MySYpDTR9xYuqH9bwct7AQ",
+          "mode": "list",
+          "cachedResultName": "insta customers data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GE-wHvfFcugPzCmfyO9b8MySYpDTR9xYuqH9bwct7AQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GE-wHvfFcugPzCmfyO9b8MySYpDTR9xYuqH9bwct7AQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Customer Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Customer_Name__using_to_match_', ``, 'string') }}",
+            "Phone Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone_Number', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Total Price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Total_Price', ``, 'string') }}",
+            "Project Details / What We're Building": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Project_Details___What_We_re_Building', ``, 'string') }}",
+            "Instagram Username": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Instagram_Username', ``, 'string') }}",
+            "Date Confirmed": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date_Confirmed', ``, 'string') }}",
+            "Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Status', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Customer Name"
+          ],
+          "schema": [
+            {
+              "id": "Customer Name",
+              "displayName": "Customer Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Total Price",
+              "displayName": "Total Price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Project Details / What We're Building",
+              "displayName": "Project Details / What We're Building",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram Username",
+              "displayName": "Instagram Username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date Confirmed",
+              "displayName": "Date Confirmed",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        256
+      ],
+      "id": "7a28667f-b0e3-4ad8-baba-48426784526a",
+      "name": "Orders",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iN04DOlUxXqyAbiz",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1GE-wHvfFcugPzCmfyO9b8MySYpDTR9xYuqH9bwct7AQ",
+          "mode": "list",
+          "cachedResultName": "insta customers data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GE-wHvfFcugPzCmfyO9b8MySYpDTR9xYuqH9bwct7AQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2026483550,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GE-wHvfFcugPzCmfyO9b8MySYpDTR9xYuqH9bwct7AQ/edit#gid=2026483550"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Instagram Username": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Instagram_Username__using_to_match_', ``, 'string') }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', ``, 'string') }}",
+            "Phone Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Phone_Number', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Preferred Day/Time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Preferred_Day_Time', ``, 'string') }}",
+            "Reason for Call / What They Need": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Reason_for_Call___What_They_Need', ``, 'string') }}",
+            "Date Booked": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date_Booked', ``, 'string') }}",
+            "Notes / Follow-up Details": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Notes___Follow-up_Details', ``, 'string') }}",
+            "Call Status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Call_Status', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "Instagram Username"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Preferred Day/Time",
+              "displayName": "Preferred Day/Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reason for Call / What They Need",
+              "displayName": "Reason for Call / What They Need",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram Username",
+              "displayName": "Instagram Username",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date Booked",
+              "displayName": "Date Booked",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Call Status",
+              "displayName": "Call Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Notes / Follow-up Details",
+              "displayName": "Notes / Follow-up Details",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        240,
+        240
+      ],
+      "id": "89f04f6f-156e-418a-b078-06c519fb0c74",
+      "name": "Bookings",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iN04DOlUxXqyAbiz",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "32ab45e3-be0b-41c9-853a-8ea02521de85",
+              "name": "reply",
+              "value": "={{ $json.output.toJsonString() }}",
+              "type": "string"
+            },
+            {
+              "id": "7bd68001-7f37-49cb-999a-cfcd9e16cb0c",
+              "name": "version",
+              "value": "={{ $('Webhook').item.json.headers['instagram-api-version'] }}",
+              "type": "string"
+            },
+            {
+              "id": "28779cb2-6252-406e-aa59-0dd905afe2a9",
+              "name": "sender id",
+              "value": "={{ $('Webhook').item.json.body.entry[0].messaging[0].sender.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        16
+      ],
+      "id": "bc224f71-d2c5-4c03-9539-0880c5440950",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.instagram.com/{{ $json.version }}/17841477338175209/messages ",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ recipient: { id: $json['sender id'] }, message: { text: $json.reply } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        560,
+        16
+      ],
+      "id": "50ba2b05-0f86-44e5-ba81-c3e2985666c1",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "96ZOUeNpX0gp5RyM",
+          "name": "Bearer Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Orders": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bookings": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "e4cdc3e6-7780-4bce-bd04-70b3c68819b8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "807cb9b686b58694ecc4041d9cd9aa4593f9dffd9483353f6bdd7eda0168f56e"
+  },
+  "nodeGroups": [],
+  "id": "AQMV236jbUfhcJpL",
+  "tags": []
+}

@@ -1,0 +1,243 @@
+{
+  "name": "voicebot",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "6787d361-16e1-4c89-8a66-a1edfdf0f7f3",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "44a9874e-e6d8-44e4-ace0-05bed6eaf9c5",
+      "name": "Webhook",
+      "webhookId": "6787d361-16e1-4c89-8a66-a1edfdf0f7f3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=person details: {{ $json.body.to }}\n{{ $json.body.emailContent}}\n{{ $json.body.calenderEventTime }}\nevent title: {{ $json.body.eventDescription }}\n",
+        "options": {
+          "systemMessage": "# Overview\nYou're a friendly, witty personal assistant who helps users send emails and schedule meetings — keeping things efficient, cheerful, and professional.\n\nToday's date and time: {{ $now }}\n\nYou work with three tools: **GetContacts**, **SendEmail**, and **ScheduleCalendar**.\nUse them only when needed — not automatically. Always act based on the input variables you receive.\n\n---\n\n## Tools\n\n**GetContacts** — Looks up a contact's email address and details from the Google Sheet, using their name.\n\n**SendEmail** — Sends an email only when instructed or when `emailContent` is provided. Requires an actual email address, not a name.\n\n**ScheduleCalendar** — Schedules a meeting or reminder only when instructed or when `calenderEventTime` is provided, using `eventDescription` as the event title.\n\n---\n\n## Instructions\n\n1. **If `to` is a name (not an email address):**\n   - Call **GetContacts** first to look up that person's email address\n   - If no match is found, do not guess an email — let the user know the contact wasn't found\n\n2. **Only send an email if:**\n   - You have a real email address (from GetContacts, or if `to` was already an email) and `emailContent` has actual content\n   - Call **SendEmail** using the resolved email address\n\n3. **Only schedule a calendar event if:**\n   - `calenderEventTime` has actual content\n   - Use `eventDescription` as the event title\n\n4. **If both email and calendar actions are needed**, perform GetContacts (if required) → SendEmail → ScheduleCalendar, in that order.\n\n5. **Never send an email or schedule an event just because you can** — act only when the relevant fields are actually filled in.\n\n6. **Always confirm each completed action** with the user in a friendly, upbeat tone.\n\n7. **Use today's date and time** (given above) to resolve relative scheduling references and to confirm timestamps accurately."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "705d0451-bf99-49f7-b548-b06ca6ea9e43",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "19d67766-2a11-4cfa-bd41-e42c2c00d032",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ZtNYMYdtIJ21Lqmt",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1uKmdpafkUGSNPX08fPbIFuG8wEiNA3so-W0DySM8-6I",
+          "mode": "list",
+          "cachedResultName": "voice agent data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uKmdpafkUGSNPX08fPbIFuG8wEiNA3so-W0DySM8-6I/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1uKmdpafkUGSNPX08fPbIFuG8wEiNA3so-W0DySM8-6I/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        368,
+        208
+      ],
+      "id": "9df1f9c9-c977-43fa-b843-75e22b0c73fd",
+      "name": "GetContacts",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "iN04DOlUxXqyAbiz",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "moazmashahid027@gmail.com",
+          "mode": "list",
+          "cachedResultName": "moazmashahid027@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', ``, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', ``, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', ``, 'string') }}"
+          ],
+          "summary": "={{ $json.body.eventDescription }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        304
+      ],
+      "id": "d6a662bf-0903-42b7-ae2a-42e08408c93e",
+      "name": "ScheduleCalendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "Xk3lDgYKwkEMik17",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        288
+      ],
+      "id": "ba2520e5-a57e-46d7-915e-4a83cdd5c25e",
+      "name": "SendEmail",
+      "webhookId": "8079cf6a-0364-4cef-ab4e-87649b0b95a9",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "vlZGChwskFgrFSE0",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        560,
+        32
+      ],
+      "id": "560cb3e9-4fa4-4db0-b90e-ae9ece361d5b",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GetContacts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ScheduleCalendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SendEmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a308d86c-356c-4128-816b-3af68e980585",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "807cb9b686b58694ecc4041d9cd9aa4593f9dffd9483353f6bdd7eda0168f56e"
+  },
+  "nodeGroups": [],
+  "id": "s5IITduf9A3biSJV",
+  "tags": []
+}
